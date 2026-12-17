@@ -46,6 +46,7 @@ ui-prototype-revised/
 .sdd-spec.json
 .antigravity-hooks.log
 CLAUDE.md
+AGENTS.md
 KIT_README.md
 START_PROMPT.md
 tools/

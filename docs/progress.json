@@ -1,16 +1,16 @@
 {
   "schema": "sdd-spec-progress/v1",
   "project": "purchase-bpm",
-  "current_milestone": "MS1",
+  "current_milestone": "MS2",
   "milestones": [
     {
       "id": "MS1",
-      "status": "doing",
+      "status": "done",
       "tasks": [
-        { "id": "MS1-T1", "status": "todo" },
-        { "id": "MS1-T2", "status": "todo" },
-        { "id": "MS1-T3", "status": "todo" },
-        { "id": "MS1-T4", "status": "todo" }
+        { "id": "MS1-T1", "status": "done" },
+        { "id": "MS1-T2", "status": "done" },
+        { "id": "MS1-T3", "status": "done" },
+        { "id": "MS1-T4", "status": "done" }
       ]
     },
     {
