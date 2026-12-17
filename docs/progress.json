@@ -8,7 +8,7 @@
       "status": "doing",
       "tasks": [
         { "id": "MS1-T1", "status": "done" },
-        { "id": "MS1-T2", "status": "todo" },
+        { "id": "MS1-T2", "status": "done" },
         { "id": "MS1-T3", "status": "todo" },
         { "id": "MS1-T4", "status": "todo" }
       ]
