@@ -1,0 +1,61 @@
+{
+  "schema": "sdd-spec-progress/v1",
+  "project": "purchase-bpm",
+  "current_milestone": "MS1",
+  "milestones": [
+    {
+      "id": "MS1",
+      "status": "doing",
+      "tasks": [
+        { "id": "MS1-T1", "status": "todo" },
+        { "id": "MS1-T2", "status": "todo" },
+        { "id": "MS1-T3", "status": "todo" },
+        { "id": "MS1-T4", "status": "todo" }
+      ]
+    },
+    {
+      "id": "MS2",
+      "status": "todo",
+      "tasks": [
+        { "id": "MS2-T1", "status": "todo" },
+        { "id": "MS2-T2", "status": "todo" },
+        { "id": "MS2-T3", "status": "todo" },
+        { "id": "MS2-T4", "status": "todo" },
+        { "id": "MS2-T5", "status": "todo" },
+        { "id": "MS2-T6", "status": "todo" }
+      ]
+    },
+    {
+      "id": "MS3",
+      "status": "todo",
+      "tasks": [
+        { "id": "MS3-T1", "status": "todo" },
+        { "id": "MS3-T2", "status": "todo" },
+        { "id": "MS3-T3", "status": "todo" },
+        { "id": "MS3-T4", "status": "todo" }
+      ]
+    },
+    {
+      "id": "MS4",
+      "status": "todo",
+      "tasks": [
+        { "id": "MS4-T1", "status": "todo" },
+        { "id": "MS4-T2", "status": "todo" },
+        { "id": "MS4-T3", "status": "todo" },
+        { "id": "MS4-T4", "status": "todo" },
+        { "id": "MS4-T5", "status": "todo" }
+      ]
+    },
+    {
+      "id": "MS5",
+      "status": "todo",
+      "tasks": [
+        { "id": "MS5-T1", "status": "todo" },
+        { "id": "MS5-T2", "status": "todo" },
+        { "id": "MS5-T3", "status": "todo" },
+        { "id": "MS5-T4", "status": "todo" },
+        { "id": "MS5-T5", "status": "todo" }
+      ]
+    }
+  ]
+}

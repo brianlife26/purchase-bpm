@@ -1,0 +1,51 @@
+# === Laravel 標準排除 ===
+/node_modules
+/public/build
+/public/hot
+/public/storage
+/storage/*.key
+/storage/logs/*.log
+/storage/pail
+/vendor
+/bootstrap/cache/*.php
+!/bootstrap/cache/.gitignore
+.phpunit.cache
+.phpunit.result.cache
+Homestead.json
+Homestead.yaml
+auth.json
+npm-debug.log
+yarn-error.log
+/.fleet
+/.idea
+/.nova
+/.vscode
+/.zed
+
+# === 環境與機密設定 ===
+.env
+.env.*
+!.env.example
+
+# === 作業系統暫存檔 ===
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# === 本機私有紀錄、設計原型與 AI 施工工具 ===
+HANDOFF.md
+docs/build-log/
+docs/CHANGES.md
+docs/wording-map.md
+docs/prototype-audit.html
+docs/sessions/
+ui-prototype/
+ui-prototype-revised/
+.agents/
+.claude/
+.sdd-spec.json
+.antigravity-hooks.log
+CLAUDE.md
+KIT_README.md
+START_PROMPT.md
+tools/
