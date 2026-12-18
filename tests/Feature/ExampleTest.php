@@ -2,17 +2,22 @@
 
 namespace Tests\Feature;
 
-// use Illuminate\Foundation\Testing\RefreshDatabase;
+use Database\Seeders\DemoDataSeeder;
+use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
 
 class ExampleTest extends TestCase
 {
+    use RefreshDatabase;
+
     /**
-     * A basic test example.
+     * 驗證首頁採購簽核列表可正常回應 200 OK。
      */
     public function test_the_application_returns_a_successful_response(): void
     {
-        $response = $this->get('/');
+        $this->seed(DemoDataSeeder::class);
+
+        $response = $this->withoutVite()->get('/');
 
         $response->assertStatus(200);
     }

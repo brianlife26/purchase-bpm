@@ -1,7 +1,9 @@
 <?php
 
+use App\Http\Controllers\Web\ArchitectureController;
 use App\Http\Controllers\Web\DemoSessionController;
 use App\Http\Controllers\Web\PurchaseOrderWebController;
+use App\Http\Controllers\Web\SecurityLabController;
 use Illuminate\Support\Facades\Route;
 
 // 企業採購簽核後台網頁入口（與 /api/v1 共用 Service 與 PurchaseOrderPolicy）
@@ -32,3 +34,14 @@ Route::post('/demo/switch-role', [DemoSessionController::class, 'switchRole'])
     ->name('web.demo.switch-role');
 Route::post('/demo/reset', [DemoSessionController::class, 'reset'])
     ->name('web.demo.reset');
+
+// 系統防護與異常演練中心（四項防禦實打後端 Service / Policy）
+Route::get('/security-lab', [SecurityLabController::class, 'index'])
+    ->name('web.security-lab.index');
+Route::post('/security-lab/run/{scenario}', [SecurityLabController::class, 'run'])
+    ->whereIn('scenario', ['tamper', 'race', 'webhook', 'idor'])
+    ->name('web.security-lab.run');
+
+// 系統架構與上線 12 項品質檢查清單
+Route::get('/architecture', [ArchitectureController::class, 'index'])
+    ->name('web.architecture.index');
