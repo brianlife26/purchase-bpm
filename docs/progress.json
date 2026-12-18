@@ -19,7 +19,7 @@
       "tasks": [
         { "id": "MS2-T1", "status": "done" },
         { "id": "MS2-T2", "status": "done" },
-        { "id": "MS2-T3", "status": "todo" },
+        { "id": "MS2-T3", "status": "done" },
         { "id": "MS2-T4", "status": "todo" },
         { "id": "MS2-T5", "status": "todo" },
         { "id": "MS2-T6", "status": "todo" }
