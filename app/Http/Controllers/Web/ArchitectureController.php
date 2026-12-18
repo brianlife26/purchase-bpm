@@ -20,9 +20,9 @@ class ArchitectureController extends WebBaseController
         $gates = [
             [1, '安全與權限', '機密與個資隔離', '.env 排除於版本控制外，線上展示全採範例假資料', 'PASS'],
             [2, '安全與權限', '權限把關與金額重算', '全站與 API 受 PurchaseOrderPolicy 保護防越權，金額由後端 BCMath 重算', 'PASS'],
-            [3, '安全與權限', '環境與套件安全修補', '鎖定 composer.lock，PHP 8.4 關閉 session.upload_progress.enabled = 0（MS5 補齊 CI composer audit）', 'MS5 驗收'],
+            [3, '安全與權限', '環境與套件安全修補', '鎖定 composer.lock，PHP 8.4 關閉 session.upload_progress.enabled = 0，本機與 GitHub Actions CI 執行 composer audit 無已知漏洞', 'PASS'],
             [4, '安全與權限', '環境金鑰分離管理', '開發與正式金鑰分離，Webhook 密鑰走環境變數注入', 'PASS'],
-            [5, '品質與可靠', '自動化測試驗證', 'PHPUnit 涵蓋越權、改價、連點與冪等負向測試（MS5-T2 補齊 GitHub Actions CI 與最終測試支數）', 'MS5 驗收'],
+            [5, '品質與可靠', '自動化測試驗證', 'PHPUnit 43 項測試（323 assertions）全數通過，涵蓋越權、改價、連點與冪等負向案例，並納入 GitHub Actions CI 自動把關', 'PASS'],
             [6, '品質與可靠', '併發鎖定與防重送', '簽核具 DB::transaction ＋ lockForUpdate() 行鎖，ERP 回呼具 event_id 唯一鍵冪等防重', 'PASS'],
             [7, '品質與可靠', '退版與資料遷移保護', '採一里程碑一分支 GitHub Flow，資料庫變更遵守向前相容原則', 'PASS'],
             [8, '品質與可靠', '異常邊界實測', '非法狀態跳關、空明細、缺退回原因與跨部門請求皆實測拒絕（403 / 409 / 422）', 'PASS'],
