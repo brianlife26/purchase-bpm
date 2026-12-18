@@ -39,6 +39,16 @@ class PurchaseOrderCalculationTest extends TestCase
         ]);
     }
 
+    public function test_calculation_rejects_scientific_notation_unit_price(): void
+    {
+        $service = new PurchaseOrderService;
+
+        $this->expectException(InvalidArgumentException::class);
+        $service->calculateItemsAndTotal([
+            ['name' => '科學記號異常單價', 'quantity' => 1, 'unit_price' => '1e5'],
+        ]);
+    }
+
     public function test_hmac_signature_verification_accepts_valid_and_rejects_tampered_payload(): void
     {
         $erpService = new ErpSyncService('unit-test-secret-key');

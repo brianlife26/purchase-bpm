@@ -116,7 +116,14 @@
                 </section>
             @endif
 
-            <form class="card" method="POST" action="{{ $formAction }}" novalidate>
+            <form
+                class="card"
+                method="POST"
+                action="{{ $formAction }}"
+                novalidate
+                x-data="{ submitting: false }"
+                @submit="if (submitting) { $event.preventDefault(); return; } submitting = true"
+            >
                 @csrf
                 @if($isEditMode)
                     @method('PUT')
@@ -179,9 +186,9 @@
                             <table class="data-table">
                                 <thead>
                                     <tr>
-                                        <th style="width: 46%;">品項名稱與規格</th>
-                                        <th style="width: 14%;">數量</th>
-                                        <th style="width: 18%;">單價（NT$）</th>
+                                        <th style="width: 46%; min-width: 200px;">品項名稱與規格</th>
+                                        <th style="width: 14%; min-width: 90px;">數量</th>
+                                        <th style="width: 18%; min-width: 120px;">單價（NT$）</th>
                                         <th style="width: 14%; text-align: right;">預覽小計</th>
                                         <th style="width: 8%; text-align: center;">刪除</th>
                                     </tr>
@@ -276,8 +283,10 @@
                         </div>
                         <div style="display: flex; gap: 8px;">
                             <a href="{{ route('web.orders.index') }}" class="btn btn-secondary">取消</a>
-                            <button type="submit" class="btn btn-primary">
-                                {{ $isEditMode ? '重新送審 →' : '送出採購申請 →' }}
+                            <button type="submit" class="btn btn-primary" :disabled="submitting">
+                                <span x-text="submitting ? '送出處理中...' : '{{ $isEditMode ? '重新送審 →' : '送出採購申請 →' }}'">
+                                    {{ $isEditMode ? '重新送審 →' : '送出採購申請 →' }}
+                                </span>
                             </button>
                         </div>
                     </div>

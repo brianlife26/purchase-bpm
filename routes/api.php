@@ -41,7 +41,8 @@ Route::prefix('v1')->group(function (): void {
             ->name('api.v1.purchase-orders.erp-retry');
     });
 
-    // 外部 ERP 系統回呼端點：改由 HMAC-SHA256 簽章驗證與 event_id 冪等防重把關
+    // 外部 ERP 系統回呼端點：改由 HMAC-SHA256 簽章驗證、event_id 冪等防重與節流把關
     Route::post('/webhooks/erp-sync', [ErpWebhookController::class, 'sync'])
+        ->middleware('throttle:60,1')
         ->name('api.v1.webhooks.erp-sync');
 });

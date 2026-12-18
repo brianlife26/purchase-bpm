@@ -33,6 +33,7 @@
     --status-red-border: #EBC3BD;
     --status-red-ink: #8C2B23;
     --status-red-dot: #B93A30;
+    --link: var(--primary);
 
     --shadow-card: 0 1px 2px rgba(20, 26, 34, 0.05), 0 4px 12px rgba(20, 26, 34, 0.03);
     --shadow-pop: 0 18px 42px rgba(15, 21, 30, 0.24);
@@ -228,6 +229,7 @@
     --primary-soft: rgba(93, 135, 181, 0.16);
     --primary-soft-border: rgba(129, 161, 193, 0.38);
     --primary-soft-ink: #C8DCF2;
+    --link: #8DB8E6;
     --accent-ring: rgba(129, 161, 193, 0.32);
 
     --status-amber-bg: rgba(217, 158, 56, 0.14);
@@ -307,8 +309,8 @@
         white-space: nowrap;
     }
 
-    table.data-table th:nth-child(2),
-    table.data-table td:nth-child(2) {
+    table.data-table th.col-title,
+    table.data-table td.col-title {
         min-width: 245px;
     }
 
@@ -1499,6 +1501,8 @@
 
     .btn-close-drawer {
         display: inline-flex;
+        width: 40px;
+        height: 40px;
     }
 
     .sidebar {
@@ -1508,12 +1512,18 @@
         bottom: 0;
         width: 276px;
         height: 100vh;
+        visibility: hidden;
         transform: translateX(-100%);
-        transition: transform 0.22s ease;
+        transition: transform 0.22s ease, visibility 0.22s ease;
         box-shadow: var(--shadow-pop);
     }
 
+    body.drawer-open {
+        overflow: hidden;
+    }
+
     body.drawer-open .sidebar {
+        visibility: visible;
         transform: translateX(0);
     }
 
@@ -1534,6 +1544,7 @@
     }
 
     .role-btn,
+    .theme-trigger,
     .btn,
     .btn-sm {
         min-height: 40px;

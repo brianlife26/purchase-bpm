@@ -123,7 +123,7 @@
                 <thead>
                     <tr>
                         <th>單號</th>
-                        <th>採購事由與簽核路徑</th>
+                        <th class="col-title">採購事由與簽核路徑</th>
                         <th>申請人 / 部門</th>
                         <th style="text-align: right;">後端重算總額</th>
                         <th>簽核狀態</th>
@@ -148,12 +148,12 @@
                         @endphp
                         <tr>
                             <td>
-                                <a href="{{ $detailUrl }}" class="mono" style="font-weight: 700; color: var(--primary); text-decoration: underline; text-underline-offset: 3px;">
+                                <a href="{{ $detailUrl }}" class="mono" style="font-weight: 700; color: var(--link); text-decoration: underline; text-underline-offset: 3px;">
                                     {{ $order->order_no }}
                                 </a>
                                 <div class="meta-note" style="margin-top: 2px;">{{ $order->created_at?->format('Y-m-d H:i') }}</div>
                             </td>
-                            <td>
+                            <td class="col-title">
                                 <div style="font-weight: 600;">{{ $order->title }}</div>
                                 <div class="meta-note" style="margin-top: 3px;">{{ PurchaseOrderWebController::routeSummaryText($order) }}</div>
                             </td>
@@ -222,7 +222,7 @@
     </section>
 
     {{-- 底部即時 SQL 效能條與 10 萬筆 EXPLAIN 展開卡（F12） --}}
-    <section class="telemetry-bar" aria-label="SQL Query Telemetry" x-data="{ explainOpen: false }">
+    <section class="telemetry-bar" aria-label="SQL 查詢效能監測" x-data="{ explainOpen: false }">
         <div class="telemetry-top">
             <div style="display: flex; align-items: center; gap: 10px; flex-wrap: wrap;">
                 <strong>10 萬筆資料，列表照樣秒開</strong>
@@ -245,19 +245,19 @@
 
         <div class="telemetry-panel" id="explainPanel" x-show="explainOpen" x-cloak>
             <div style="grid-column: 1 / -1; font-size: 12.5px; color: var(--ink-muted);">
-                線上展示環境保留 8 筆劇本單據方便體驗；下方 10 萬筆 EXPLAIN 實測基準將於 MS5 本機壓測實跑後回填真實 MySQL 8 數據。
+                線上展示環境保留 8 筆劇本單據方便體驗；下方為本機 Docker MySQL 8 寫入 100,008 筆資料之 <code class="mono">EXPLAIN</code> 與 <code class="mono">EXPLAIN ANALYZE</code> 真實實測對比（腳本：<code class="mono">scripts/benchmark_explain.php</code>）。
             </div>
             <div class="explain-card explain-bad">
                 <div class="explain-title">優化前（無複合索引 ＋ OFFSET 50000）</div>
-                <pre class="code-box">type: ALL（待 MS5 實測回填） | key: NULL
-rows: 待實測回填 | Extra: Using where; Using filesort
-實測耗時: 待 MS5-T1 MySQL 8 十萬筆壓測回填</pre>
+                <pre class="code-box">type: ALL | key: NULL
+rows: 99,687（實掃 100,008 筆） | Extra: Using where; Using filesort
+EXPLAIN ANALYZE: 147 ms ｜ PHP 5 次查詢中位數: 106.19 ms</pre>
             </div>
             <div class="explain-card explain-good">
                 <div class="explain-title">優化後（複合索引 idx_dept_status_created ＋ 游標分頁）</div>
-                <pre class="code-box">type: ref（待 MS5 實測回填） | key: idx_dept_status_created
-rows: 20 | Extra: Backward index scan（零 filesort）
-實測耗時: 待 MS5-T1 MySQL 8 十萬筆壓測回填</pre>
+                <pre class="code-box">type: range | key: idx_dept_status_created
+Extra: Using index condition; Backward index scan（零 filesort，實取 20 筆）
+EXPLAIN ANALYZE: 0.51 ms ｜ PHP 5 次查詢中位數: 2.56 ms（快約 41 倍）</pre>
             </div>
         </div>
     </section>

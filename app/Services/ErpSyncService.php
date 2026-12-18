@@ -14,6 +14,7 @@ use Illuminate\Database\QueryException;
 use Illuminate\Database\UniqueConstraintViolationException;
 use Illuminate\Support\Facades\DB;
 use InvalidArgumentException;
+use RuntimeException;
 use Symfony\Component\HttpKernel\Exception\HttpException;
 
 /**
@@ -28,7 +29,7 @@ class ErpSyncService
     ) {}
 
     /**
-     * 取得用於 HMAC-SHA256 驗簽的共用密鑰。
+     * 取得用於 HMAC-SHA256 驗簽的共用密鑰（經由 config/services.php 注入，相容 config:cache）。
      */
     public function getWebhookSecret(): string
     {
@@ -41,7 +42,15 @@ class ErpSyncService
             return $configured;
         }
 
-        return (string) env('ERP_WEBHOOK_SECRET', 'purchase-bpm-demo-erp-secret');
+        // 本機開發環境若尚未設定 ERP_WEBHOOK_SECRET，以該機獨立 APP_KEY 衍生（絕不使用公開硬編碼密鑰）
+        if (app()->isLocal()) {
+            $appKey = (string) config('app.key', '');
+            if ($appKey !== '') {
+                return hash_hmac('sha256', 'erp-webhook-local-fallback', $appKey);
+            }
+        }
+
+        throw new RuntimeException('尚未設定 ERP_WEBHOOK_SECRET 環境變數，無法進行 Webhook 簽章驗證。');
     }
 
     /**
