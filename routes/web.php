@@ -7,9 +7,16 @@ use Illuminate\Support\Facades\Route;
 // 企業採購簽核後台網頁入口（與 /api/v1 共用 Service 與 PurchaseOrderPolicy）
 Route::get('/', [PurchaseOrderWebController::class, 'index'])
     ->name('web.orders.index');
+Route::get('/orders/create', [PurchaseOrderWebController::class, 'create'])
+    ->name('web.orders.create');
+Route::post('/orders', [PurchaseOrderWebController::class, 'store'])
+    ->name('web.orders.store');
 Route::get('/orders/{purchaseOrder}', [PurchaseOrderWebController::class, 'show'])
     ->whereNumber('purchaseOrder')
     ->name('web.orders.show');
+Route::put('/orders/{purchaseOrder}/resubmit', [PurchaseOrderWebController::class, 'resubmit'])
+    ->whereNumber('purchaseOrder')
+    ->name('web.orders.resubmit');
 Route::post('/orders/{purchaseOrder}/approve', [PurchaseOrderWebController::class, 'approve'])
     ->whereNumber('purchaseOrder')
     ->name('web.orders.approve');

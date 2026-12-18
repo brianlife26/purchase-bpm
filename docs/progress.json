@@ -42,7 +42,7 @@
         { "id": "MS4-T1", "status": "done" },
         { "id": "MS4-T2", "status": "done" },
         { "id": "MS4-T3", "status": "done" },
-        { "id": "MS4-T4", "status": "todo" },
+        { "id": "MS4-T4", "status": "done" },
         { "id": "MS4-T5", "status": "todo" }
       ]
     },

@@ -9,6 +9,7 @@ use App\Models\PurchaseOrder;
 use App\Models\User;
 use App\Services\ErpSyncService;
 use App\Services\PurchaseApprovalService;
+use App\Services\PurchaseOrderService;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -116,6 +117,169 @@ class PurchaseOrderWebController extends WebBaseController
                 'index_name' => 'idx_dept_status_created',
             ],
         ]));
+    }
+
+    /**
+     * 新增採購單頁與退回修改重送頁（?edit=ID 進入編輯重送模式）。
+     */
+    public function create(Request $request): View
+    {
+        $layout = $this->sharedLayoutData($request, 'create');
+        /** @var User $user */
+        $user = $layout['currentUser'];
+
+        $editId = $request->query('edit');
+        $editOrder = null;
+        $lastRejectLog = null;
+        $blocked = null;
+
+        if ($editId !== null && $editId !== '') {
+            $candidate = PurchaseOrder::query()
+                ->with(['items', 'approvalLogs.actor'])
+                ->find((int) $editId);
+
+            if (
+                $candidate === null
+                || $candidate->status !== PurchaseOrderStatus::Rejected
+                || Gate::forUser($user)->denies('resubmit', $candidate)
+            ) {
+                $blocked = [
+                    'title' => '無法修改這張單據',
+                    'sub' => '只有申請人本人可以修改被退回的單（403）。',
+                ];
+            } else {
+                $editOrder = $candidate;
+                $lastRejectLog = $candidate->approvalLogs
+                    ->sortByDesc('id')
+                    ->first(fn ($log): bool => $log->to_status === PurchaseOrderStatus::Rejected->value);
+            }
+        } elseif (Gate::forUser($user)->denies('create', PurchaseOrder::class)) {
+            $blocked = [
+                'title' => '財務主管不開放自行建單',
+                'sub' => '財務主管自己的申請沒有人可以核准，所以展示中不開放建單（SoD）。',
+            ];
+        }
+
+        // 整理表單預設明細列（驗證失敗回填 old 優先，其次為退回單既有明細，否則一列空白）
+        $oldItems = $request->old('items');
+        if (is_array($oldItems) && count($oldItems) > 0) {
+            $initialItems = array_values(array_map(fn ($row): array => [
+                'name' => (string) ($row['name'] ?? ''),
+                'quantity' => $row['quantity'] ?? 1,
+                'unit_price' => $row['unit_price'] ?? '',
+            ], $oldItems));
+        } elseif ($editOrder !== null) {
+            $initialItems = $editOrder->items->map(fn ($item): array => [
+                'name' => $item->name,
+                'quantity' => $item->quantity,
+                'unit_price' => (float) $item->unit_price == (int) $item->unit_price
+                    ? (int) $item->unit_price
+                    : (string) $item->unit_price,
+            ])->values()->all();
+        } else {
+            $initialItems = [
+                ['name' => '', 'quantity' => 1, 'unit_price' => ''],
+            ];
+        }
+
+        return view('orders.create', array_merge($layout, [
+            'editOrder' => $editOrder,
+            'lastRejectLog' => $lastRejectLog,
+            'blocked' => $blocked,
+            'initialItems' => $initialItems,
+        ]));
+    }
+
+    /**
+     * 建立採購單並立即送審（嚴格無視前端總額，交由 PurchaseOrderService 以 BCMath 重算）。
+     */
+    public function store(Request $request, PurchaseOrderService $orderService): RedirectResponse
+    {
+        $user = $this->resolveCurrentUser($request);
+
+        Gate::forUser($user)->authorize('create', PurchaseOrder::class);
+
+        $validated = $request->validate([
+            'title' => ['required', 'string', 'max:200'],
+            'attachments_count' => ['nullable', 'integer', 'min:0', 'max:20'],
+            'items' => ['required', 'array', 'min:1'],
+            'items.*.name' => ['required', 'string', 'max:200'],
+            'items.*.quantity' => ['required', 'integer', 'min:1'],
+            'items.*.unit_price' => ['required', 'numeric', 'min:0'],
+        ], [
+            'title.required' => '請填寫採購事由。',
+            'items.required' => '採購單至少須包含一筆品項明細。',
+            'items.*.name.required' => '請填寫品項名稱與規格。',
+            'items.*.quantity.min' => '品項數量須為正整數。',
+            'items.*.unit_price.required' => '請填寫品項單價。',
+            'items.*.unit_price.min' => '品項單價不得為負數。',
+        ]);
+
+        // 只傳入白名單欄位，嚴格忽略任何前端總額或小計欄位
+        $order = $orderService->createAndSubmit($user, [
+            'title' => $validated['title'],
+            'attachments_count' => (int) ($validated['attachments_count'] ?? 0),
+            'items' => $validated['items'],
+        ]);
+
+        $toast = $user->isManager()
+            ? "已建立 {$order->order_no}，依職責分離自動直送財務主管複審"
+            : "已建立採購申請單 {$order->order_no} 並送審";
+
+        return redirect()
+            ->route('web.orders.show', $order)
+            ->with('toast', $toast);
+    }
+
+    /**
+     * 退回單據由申請人修改並重新送審（修改說明必填，版次加一並重算簽核路線）。
+     */
+    public function resubmit(
+        Request $request,
+        PurchaseOrder $purchaseOrder,
+        PurchaseOrderService $orderService
+    ): RedirectResponse {
+        $user = $this->resolveCurrentUser($request);
+
+        Gate::forUser($user)->authorize('resubmit', $purchaseOrder);
+
+        $validated = $request->validate([
+            'title' => ['required', 'string', 'max:200'],
+            'attachments_count' => ['nullable', 'integer', 'min:0', 'max:20'],
+            'note' => ['required', 'string', 'max:1000'],
+            'items' => ['required', 'array', 'min:1'],
+            'items.*.name' => ['required', 'string', 'max:200'],
+            'items.*.quantity' => ['required', 'integer', 'min:1'],
+            'items.*.unit_price' => ['required', 'numeric', 'min:0'],
+        ], [
+            'title.required' => '請填寫採購事由。',
+            'note.required' => '請填寫修改說明。',
+            'items.required' => '採購單至少須包含一筆品項明細。',
+            'items.*.name.required' => '請填寫品項名稱與規格。',
+            'items.*.quantity.min' => '品項數量須為正整數。',
+            'items.*.unit_price.required' => '請填寫品項單價。',
+            'items.*.unit_price.min' => '品項單價不得為負數。',
+        ]);
+
+        try {
+            $updated = $orderService->resubmit($purchaseOrder, $user, [
+                'title' => $validated['title'],
+                'attachments_count' => (int) ($validated['attachments_count'] ?? 0),
+                'note' => $validated['note'],
+                'items' => $validated['items'],
+            ]);
+        } catch (HttpException $e) {
+            if ($e->getStatusCode() === 409) {
+                return redirect()
+                    ->route('web.orders.show', $purchaseOrder)
+                    ->with('toast', $e->getMessage());
+            }
+            throw $e;
+        }
+
+        return redirect()
+            ->route('web.orders.show', $updated)
+            ->with('toast', "已完成修改並重新送審（第 {$updated->revision} 版），歷史簽核紀錄已完整保留");
     }
 
     /**
