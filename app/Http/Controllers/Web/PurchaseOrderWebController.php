@@ -202,10 +202,10 @@ class PurchaseOrderWebController extends WebBaseController
         $validated = $request->validate([
             'title' => ['required', 'string', 'max:200'],
             'attachments_count' => ['nullable', 'integer', 'min:0', 'max:20'],
-            'items' => ['required', 'array', 'min:1'],
+            'items' => ['required', 'array', 'min:1', 'max:50'],
             'items.*.name' => ['required', 'string', 'max:200'],
-            'items.*.quantity' => ['required', 'integer', 'min:1'],
-            'items.*.unit_price' => ['required', 'numeric', 'min:0'],
+            'items.*.quantity' => ['required', 'integer', 'min:1', 'max:100000'],
+            'items.*.unit_price' => ['required', 'decimal:0,2', 'min:0', 'max:999999999.99'],
         ], [
             'title.required' => '請填寫採購事由。',
             'items.required' => '採購單至少須包含一筆品項明細。',
@@ -247,10 +247,10 @@ class PurchaseOrderWebController extends WebBaseController
             'title' => ['required', 'string', 'max:200'],
             'attachments_count' => ['nullable', 'integer', 'min:0', 'max:20'],
             'note' => ['required', 'string', 'max:1000'],
-            'items' => ['required', 'array', 'min:1'],
+            'items' => ['required', 'array', 'min:1', 'max:50'],
             'items.*.name' => ['required', 'string', 'max:200'],
-            'items.*.quantity' => ['required', 'integer', 'min:1'],
-            'items.*.unit_price' => ['required', 'numeric', 'min:0'],
+            'items.*.quantity' => ['required', 'integer', 'min:1', 'max:100000'],
+            'items.*.unit_price' => ['required', 'decimal:0,2', 'min:0', 'max:999999999.99'],
         ], [
             'title.required' => '請填寫採購事由。',
             'note.required' => '請填寫修改說明。',

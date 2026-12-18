@@ -123,7 +123,7 @@
                 <thead>
                     <tr>
                         <th>單號</th>
-                        <th>採購事由與簽核路徑</th>
+                        <th class="col-title">採購事由與簽核路徑</th>
                         <th>申請人 / 部門</th>
                         <th style="text-align: right;">後端重算總額</th>
                         <th>簽核狀態</th>
@@ -148,12 +148,12 @@
                         @endphp
                         <tr>
                             <td>
-                                <a href="{{ $detailUrl }}" class="mono" style="font-weight: 700; color: var(--primary); text-decoration: underline; text-underline-offset: 3px;">
+                                <a href="{{ $detailUrl }}" class="mono" style="font-weight: 700; color: var(--link); text-decoration: underline; text-underline-offset: 3px;">
                                     {{ $order->order_no }}
                                 </a>
                                 <div class="meta-note" style="margin-top: 2px;">{{ $order->created_at?->format('Y-m-d H:i') }}</div>
                             </td>
-                            <td>
+                            <td class="col-title">
                                 <div style="font-weight: 600;">{{ $order->title }}</div>
                                 <div class="meta-note" style="margin-top: 3px;">{{ PurchaseOrderWebController::routeSummaryText($order) }}</div>
                             </td>
@@ -222,7 +222,7 @@
     </section>
 
     {{-- 底部即時 SQL 效能條與 10 萬筆 EXPLAIN 展開卡（F12） --}}
-    <section class="telemetry-bar" aria-label="SQL Query Telemetry" x-data="{ explainOpen: false }">
+    <section class="telemetry-bar" aria-label="SQL 查詢效能監測" x-data="{ explainOpen: false }">
         <div class="telemetry-top">
             <div style="display: flex; align-items: center; gap: 10px; flex-wrap: wrap;">
                 <strong>10 萬筆資料，列表照樣秒開</strong>

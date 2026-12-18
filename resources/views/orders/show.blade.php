@@ -366,7 +366,7 @@
                             @php
                                 $actorDisplay = $log->actor
                                     ? $log->actor->name.'（'.($roleLabelMap[$log->actor_role] ?? $log->actor_role).'）'
-                                    : ($log->action === \App\Enums\ApprovalAction::ErpFailed ? 'ERP 拋轉佇列' : 'ERP 系統');
+                                    : ($log->action === \App\Enums\ApprovalAction::ErpFailed ? 'ERP 拋轉服務' : 'ERP 系統');
                                 $meta = is_array($log->meta) ? $log->meta : [];
                                 $beforeAmount = $meta['before']['total_amount'] ?? null;
                                 $afterAmount = $meta['after']['total_amount'] ?? null;
@@ -402,12 +402,17 @@
 
         {{-- 核准確認彈窗 --}}
         @if($canApprove)
-            <dialog class="app-dialog" id="approveDialog" @click="if ($event.target === $el) closeApprove()">
+            <dialog class="app-dialog" id="approveDialog" aria-labelledby="approveDialogTitle" @click="if ($event.target === $el) closeApprove()">
                 <div class="dialog-header">
-                    <strong style="font-size: 15px;">確認核准此採購單</strong>
+                    <strong id="approveDialogTitle" style="font-size: 15px;">確認核准此採購單</strong>
                     <button type="button" class="btn btn-sm btn-secondary" @click="closeApprove()" aria-label="關閉視窗">✕</button>
                 </div>
-                <form method="POST" action="{{ route('web.orders.approve', $order) }}">
+                <form
+                    method="POST"
+                    action="{{ route('web.orders.approve', $order) }}"
+                    x-data="{ submitting: false }"
+                    @submit="if (submitting) { $event.preventDefault(); return; } submitting = true"
+                >
                     @csrf
                     <div class="dialog-body">
                         <div style="padding: 12px 14px; border-radius: 8px; background: var(--surface-subtle); border: 1px solid var(--border); margin-bottom: 14px; font-size: 13px;">
@@ -425,18 +430,23 @@
                     </div>
                     <div class="dialog-footer">
                         <button type="button" class="btn btn-secondary" @click="closeApprove()">取消</button>
-                        <button type="submit" class="btn btn-primary">確認核准</button>
+                        <button type="submit" class="btn btn-primary" :disabled="submitting" x-text="submitting ? '核准處理中...' : '確認核准'">確認核准</button>
                     </div>
                 </form>
             </dialog>
 
             {{-- 退回原因必填彈窗 --}}
-            <dialog class="app-dialog" id="rejectDialog" @click="if ($event.target === $el) closeReject()">
+            <dialog class="app-dialog" id="rejectDialog" aria-labelledby="rejectDialogTitle" @click="if ($event.target === $el) closeReject()">
                 <div class="dialog-header">
-                    <strong style="font-size: 15px;">退回採購單給申請人修改</strong>
+                    <strong id="rejectDialogTitle" style="font-size: 15px;">退回採購單給申請人修改</strong>
                     <button type="button" class="btn btn-sm btn-secondary" @click="closeReject()" aria-label="關閉視窗">✕</button>
                 </div>
-                <form method="POST" action="{{ route('web.orders.reject', $order) }}">
+                <form
+                    method="POST"
+                    action="{{ route('web.orders.reject', $order) }}"
+                    x-data="{ submitting: false }"
+                    @submit="if (submitting) { $event.preventDefault(); return; } submitting = true"
+                >
                     @csrf
                     <div class="dialog-body">
                         <div class="field">
@@ -456,7 +466,7 @@
                     </div>
                     <div class="dialog-footer">
                         <button type="button" class="btn btn-secondary" @click="closeReject()">取消</button>
-                        <button type="submit" class="btn btn-primary">確認退回</button>
+                        <button type="submit" class="btn btn-primary" :disabled="submitting" x-text="submitting ? '退回處理中...' : '確認退回'">確認退回</button>
                     </div>
                 </form>
             </dialog>

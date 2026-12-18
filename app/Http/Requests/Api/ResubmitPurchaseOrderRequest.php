@@ -64,8 +64,8 @@ class ResubmitPurchaseOrderRequest extends FormRequest
             'items.*.name' => ['required', 'string', 'max:150'],
             /** 採購數量（正整數）。 */
             'items.*.quantity' => ['required', 'integer', 'min:1', 'max:100000'],
-            /** 單價（非負數）。 */
-            'items.*.unit_price' => ['required', 'numeric', 'min:0', 'max:999999999.99'],
+            /** 單價（非負數，支援至小數點後兩位）。 */
+            'items.*.unit_price' => ['required', 'decimal:0,2', 'min:0', 'max:999999999.99'],
         ];
     }
 

@@ -35,4 +35,8 @@ return [
         ],
     ],
 
+    'erp' => [
+        'webhook_secret' => env('ERP_WEBHOOK_SECRET'),
+    ],
+
 ];

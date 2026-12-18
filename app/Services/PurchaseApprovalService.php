@@ -113,7 +113,7 @@ class PurchaseApprovalService
             throw new InvalidArgumentException('退回採購單必須填寫退回原因。');
         }
 
-        return DB::transaction(function () use ($order, $actor, $cleanReason): PurchaseOrder {
+        $updated = DB::transaction(function () use ($order, $actor, $cleanReason): PurchaseOrder {
             /** @var PurchaseOrder $locked */
             $locked = PurchaseOrder::query()
                 ->whereKey($order->id)
@@ -143,7 +143,7 @@ class PurchaseApprovalService
             return $locked;
         });
 
-        // 交易提交後重新讀取，確保包含 afterCommit 回寫的最新 ERP 狀態與紀錄
+        // 交易提交後重新讀取，確保回傳物件已預載最新明細與簽核紀錄
         return $updated->fresh(['items', 'applicant', 'department', 'approvalLogs']);
     }
 

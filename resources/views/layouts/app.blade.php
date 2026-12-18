@@ -177,9 +177,9 @@
     </div>
 
     {{-- 重置展示範例資料二次確認彈窗 --}}
-    <dialog class="app-dialog" id="resetConfirmDialog" @click="if ($event.target === $el) closeResetDialog()">
+    <dialog class="app-dialog" id="resetConfirmDialog" aria-labelledby="resetConfirmDialogTitle" @click="if ($event.target === $el) closeResetDialog()">
         <div class="dialog-header">
-            <strong style="font-size: 15px;">確認重置展示範例資料？</strong>
+            <strong id="resetConfirmDialogTitle" style="font-size: 15px;">確認重置展示範例資料？</strong>
             <button type="button" class="btn btn-sm btn-secondary" @click="closeResetDialog()" aria-label="關閉視窗">✕</button>
         </div>
         <div class="dialog-body">
@@ -189,9 +189,15 @@
         </div>
         <div class="dialog-footer">
             <button type="button" class="btn btn-secondary" @click="closeResetDialog()">取消</button>
-            <form method="POST" action="{{ route('web.demo.reset') }}" style="display: inline;">
+            <form
+                method="POST"
+                action="{{ route('web.demo.reset') }}"
+                style="display: inline;"
+                x-data="{ submitting: false }"
+                @submit="if (submitting) { $event.preventDefault(); return; } submitting = true"
+            >
                 @csrf
-                <button type="submit" class="btn btn-primary">確認重置</button>
+                <button type="submit" class="btn btn-primary" :disabled="submitting" x-text="submitting ? '重置中...' : '確認重置'">確認重置</button>
             </form>
         </div>
     </dialog>

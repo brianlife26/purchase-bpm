@@ -49,9 +49,9 @@
                 </div>
 
                 <div class="arch-box core">
-                    <span class="badge" style="align-self: flex-start; background: rgba(255,255,255,0.16); color: #fff; border-color: rgba(255,255,255,0.25);">Layer 02 · 共用核心層</span>
+                    <span class="badge" style="align-self: flex-start; background: transparent; color: var(--primary-ink); border-color: currentColor;">Layer 02 · 共用核心層</span>
                     <strong style="font-size: 14.5px; margin-top: 2px;">Shared Services &amp; Policies</strong>
-                    <ul style="color: rgba(255,255,255,0.92);">
+                    <ul style="color: var(--primary-ink);">
                         <li><code class="mono">PurchaseApprovalService</code> 統一業務邏輯</li>
                         <li>RBAC ＋ 職責分離（SoD）Policy 攔截</li>
                         <li><code class="mono">BCMath</code> 精確重算 ＋ <code class="mono">lockForUpdate()</code></li>

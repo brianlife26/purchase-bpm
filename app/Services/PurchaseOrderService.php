@@ -52,15 +52,17 @@ class PurchaseOrderService
                 throw new InvalidArgumentException('第 '.($index + 1).' 筆品項數量須為正整數。');
             }
 
-            if (! is_numeric($rawUnitPrice)) {
-                throw new InvalidArgumentException('第 '.($index + 1).' 筆品項單價須為有效數字。');
+            $rawPriceStr = is_int($rawUnitPrice) || is_float($rawUnitPrice) || is_string($rawUnitPrice)
+                ? trim((string) $rawUnitPrice)
+                : '';
+
+            // 嚴格限定十進位數字（最多兩位小數），拒絕科學記號（如 1e5）與負數以免 BCMath 拋出 ValueError
+            if ($rawPriceStr === '' || preg_match('/^\d+(\.\d{1,2})?$/', $rawPriceStr) !== 1) {
+                throw new InvalidArgumentException('第 '.($index + 1).' 筆品項單價須為非負十進位數字（最多兩位小數）。');
             }
 
-            // 正規化為小數點後兩位定點數字串，禁止負數單價
-            $unitPrice = bcadd((string) $rawUnitPrice, '0', 2);
-            if (bccomp($unitPrice, '0.00', 2) < 0) {
-                throw new InvalidArgumentException('第 '.($index + 1).' 筆品項單價不得小於 0。');
-            }
+            // 正規化為小數點後兩位定點數字串
+            $unitPrice = bcadd($rawPriceStr, '0', 2);
 
             $subtotal = bcmul((string) $quantity, $unitPrice, 2);
             $totalAmount = bcadd($totalAmount, $subtotal, 2);

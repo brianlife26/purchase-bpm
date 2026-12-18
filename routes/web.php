@@ -33,6 +33,7 @@ Route::post('/orders/{purchaseOrder}/erp-retry', [PurchaseOrderWebController::cl
 Route::post('/demo/switch-role', [DemoSessionController::class, 'switchRole'])
     ->name('web.demo.switch-role');
 Route::post('/demo/reset', [DemoSessionController::class, 'reset'])
+    ->middleware('throttle:10,1')
     ->name('web.demo.reset');
 
 // 系統防護與異常演練中心（四項防禦實打後端 Service / Policy）
@@ -40,6 +41,7 @@ Route::get('/security-lab', [SecurityLabController::class, 'index'])
     ->name('web.security-lab.index');
 Route::post('/security-lab/run/{scenario}', [SecurityLabController::class, 'run'])
     ->whereIn('scenario', ['tamper', 'race', 'webhook', 'idor'])
+    ->middleware('throttle:30,1')
     ->name('web.security-lab.run');
 
 // 系統架構與上線 12 項品質檢查清單

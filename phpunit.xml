@@ -32,5 +32,6 @@
         <env name="PULSE_ENABLED" value="false"/>
         <env name="TELESCOPE_ENABLED" value="false"/>
         <env name="NIGHTWATCH_ENABLED" value="false"/>
+        <env name="ERP_WEBHOOK_SECRET" value="phpunit-testing-erp-webhook-secret"/>
     </php>
 </phpunit>
