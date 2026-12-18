@@ -27,9 +27,9 @@
     },
     {
       "id": "MS3",
-      "status": "todo",
+      "status": "doing",
       "tasks": [
-        { "id": "MS3-T1", "status": "todo" },
+        { "id": "MS3-T1", "status": "done" },
         { "id": "MS3-T2", "status": "todo" },
         { "id": "MS3-T3", "status": "todo" },
         { "id": "MS3-T4", "status": "todo" }
