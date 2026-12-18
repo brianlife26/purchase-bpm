@@ -48,13 +48,13 @@
     },
     {
       "id": "MS5",
-      "status": "doing",
+      "status": "done",
       "tasks": [
         { "id": "MS5-T1", "status": "done" },
         { "id": "MS5-T2", "status": "done" },
         { "id": "MS5-T3", "status": "done" },
         { "id": "MS5-T4", "status": "done" },
-        { "id": "MS5-T5", "status": "todo" }
+        { "id": "MS5-T5", "status": "done" }
       ]
     }
   ]

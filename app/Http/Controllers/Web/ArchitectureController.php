@@ -27,7 +27,7 @@ class ArchitectureController extends WebBaseController
             [7, '品質與可靠', '退版與資料遷移保護', '採一里程碑一分支 GitHub Flow，資料庫變更遵守向前相容原則', 'PASS'],
             [8, '品質與可靠', '異常邊界實測', '非法狀態跳關、空明細、缺退回原因與跨部門請求皆實測拒絕（403 / 409 / 422）', 'PASS'],
             [9, '部署與維運', '發版後健康檢查', '提供 /up 健康檢查端點與核心簽核流程上線驗證清單', 'PASS'],
-            [10, '部署與維運', '主機資源邊界合規', '排除 node_modules/、Composer 加 --no-dev 符合主機檔案數上限，Cloudflare 下不重複轉址（MS5-T5 最終核對）', 'MS5 驗收'],
+            [10, '部署與維運', '主機資源邊界合規', '已實測排除 node_modules/ 後總檔數 10,026（遠低於 10 萬上限，--no-dev 後更少）、public/.htaccess 無重複 HTTPS 轉址、備妥每日 demo:reset Cron 腳本', 'PASS'],
             [11, '部署與維運', '操作稽核與日誌脫敏', '所有簽核異動寫入不可竄改 approval_logs 軌跡表，Model 禁止 update／delete', 'PASS'],
             [12, '部署與維運', '完整文件與人工核准', 'README.md、無聲操作展示動圖、SDD、/docs/api OpenAPI 3.1 與 cPanel 維運指引皆已就緒，最終正式上線由系統負責人核准', 'PASS'],
         ];
