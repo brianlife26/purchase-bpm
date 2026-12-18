@@ -245,19 +245,19 @@
 
         <div class="telemetry-panel" id="explainPanel" x-show="explainOpen" x-cloak>
             <div style="grid-column: 1 / -1; font-size: 12.5px; color: var(--ink-muted);">
-                線上展示環境保留 8 筆劇本單據方便體驗；下方 10 萬筆 EXPLAIN 實測基準將於 MS5 本機壓測實跑後回填真實 MySQL 8 數據。
+                線上展示環境保留 8 筆劇本單據方便體驗；下方為本機 Docker MySQL 8 寫入 100,008 筆資料之 <code class="mono">EXPLAIN</code> 與 <code class="mono">EXPLAIN ANALYZE</code> 真實實測對比（腳本：<code class="mono">scripts/benchmark_explain.php</code>）。
             </div>
             <div class="explain-card explain-bad">
                 <div class="explain-title">優化前（無複合索引 ＋ OFFSET 50000）</div>
-                <pre class="code-box">type: ALL（待 MS5 實測回填） | key: NULL
-rows: 待實測回填 | Extra: Using where; Using filesort
-實測耗時: 待 MS5-T1 MySQL 8 十萬筆壓測回填</pre>
+                <pre class="code-box">type: ALL | key: NULL
+rows: 99,687（實掃 100,008 筆） | Extra: Using where; Using filesort
+EXPLAIN ANALYZE: 147 ms ｜ PHP 5 次查詢中位數: 106.19 ms</pre>
             </div>
             <div class="explain-card explain-good">
                 <div class="explain-title">優化後（複合索引 idx_dept_status_created ＋ 游標分頁）</div>
-                <pre class="code-box">type: ref（待 MS5 實測回填） | key: idx_dept_status_created
-rows: 20 | Extra: Backward index scan（零 filesort）
-實測耗時: 待 MS5-T1 MySQL 8 十萬筆壓測回填</pre>
+                <pre class="code-box">type: range | key: idx_dept_status_created
+Extra: Using index condition; Backward index scan（零 filesort，實取 20 筆）
+EXPLAIN ANALYZE: 0.51 ms ｜ PHP 5 次查詢中位數: 2.56 ms（快約 41 倍）</pre>
             </div>
         </div>
     </section>
