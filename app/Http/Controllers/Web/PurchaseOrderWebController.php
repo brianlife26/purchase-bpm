@@ -7,11 +7,16 @@ use App\Enums\PurchaseOrderStatus;
 use App\Enums\UserRole;
 use App\Models\PurchaseOrder;
 use App\Models\User;
+use App\Services\ErpSyncService;
+use App\Services\PurchaseApprovalService;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Http\Response;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\View\View;
+use Symfony\Component\HttpKernel\Exception\HttpException;
 
 /**
  * 企業後台採購單網頁控制器（列表、詳情、建單、簽核、退回重送、財務重送 ERP）。
@@ -111,6 +116,149 @@ class PurchaseOrderWebController extends WebBaseController
                 'index_name' => 'idx_dept_status_created',
             ],
         ]));
+    }
+
+    /**
+     * 單據詳情與簽核頁（統一走 PurchaseOrderPolicy::view，越權回傳 403 且不洩漏任何單據內容）。
+     */
+    public function show(Request $request, PurchaseOrder $purchaseOrder): View|Response
+    {
+        $layout = $this->sharedLayoutData($request, 'detail');
+        /** @var User $user */
+        $user = $layout['currentUser'];
+
+        if (Gate::forUser($user)->denies('view', $purchaseOrder)) {
+            return response()->view('orders.forbidden', $layout, 403);
+        }
+
+        $purchaseOrder->load(['items', 'applicant.department', 'department', 'approvalLogs.actor']);
+
+        // 找出展示三角色中，業務部主管是否可承接本單初審（用於 SoD 一鍵切換提示）
+        $salesManager = User::query()->where('email', 'lin@example.com')->first();
+        $managerCanTake = $salesManager !== null
+            && $purchaseOrder->department_id === $salesManager->department_id
+            && $purchaseOrder->applicant_id !== $salesManager->id;
+
+        // 判斷申請人是否為展示三角色之一（供退回單一鍵切換為申請人）
+        $applicantDemoRoleKey = null;
+        foreach (self::demoRoleDefinitions() as $key => $def) {
+            if ($purchaseOrder->applicant?->email === $def['email']) {
+                $applicantDemoRoleKey = $key;
+                break;
+            }
+        }
+
+        return view('orders.show', array_merge($layout, [
+            'order' => $purchaseOrder,
+            'canApprove' => Gate::forUser($user)->allows('approve', $purchaseOrder),
+            'canResubmit' => $purchaseOrder->status === PurchaseOrderStatus::Rejected
+                && Gate::forUser($user)->allows('resubmit', $purchaseOrder),
+            'canRetryErp' => $purchaseOrder->status === PurchaseOrderStatus::Approved
+                && $purchaseOrder->erp_sync_status === ErpSyncStatus::Failed
+                && Gate::forUser($user)->allows('retryErp', $purchaseOrder),
+            'isApplicant' => $purchaseOrder->applicant_id === $user->id,
+            'needsFinance' => $purchaseOrder->routeIncludes(UserRole::Finance),
+            'managerCanTake' => $managerCanTake,
+            'applicantDemoRoleKey' => $applicantDemoRoleKey,
+        ]));
+    }
+
+    /**
+     * 核准採購單（委派 PurchaseApprovalService 執行交易行鎖與狀態機流轉）。
+     */
+    public function approve(
+        Request $request,
+        PurchaseOrder $purchaseOrder,
+        PurchaseApprovalService $approvalService
+    ): RedirectResponse {
+        $user = $this->resolveCurrentUser($request);
+
+        Gate::forUser($user)->authorize('approve', $purchaseOrder);
+
+        $validated = $request->validate([
+            'comment' => ['nullable', 'string', 'max:1000'],
+        ]);
+
+        try {
+            $updated = $approvalService->approve($purchaseOrder, $user, $validated['comment'] ?? null);
+        } catch (HttpException $e) {
+            if ($e->getStatusCode() === 409) {
+                return redirect()
+                    ->route('web.orders.show', $purchaseOrder)
+                    ->with('toast', $e->getMessage());
+            }
+            throw $e;
+        }
+
+        $toast = $updated->status === PurchaseOrderStatus::Approved
+            ? "核准結案，已拋轉入 ERP 系統，ERP 單號：{$updated->erp_po_no}"
+            : '初審核准，已流轉至財務主管複審';
+
+        return redirect()
+            ->route('web.orders.show', $updated)
+            ->with('toast', $toast);
+    }
+
+    /**
+     * 退回採購單給原申請人修改（原因必填，永久寫入 Audit Log）。
+     */
+    public function reject(
+        Request $request,
+        PurchaseOrder $purchaseOrder,
+        PurchaseApprovalService $approvalService
+    ): RedirectResponse {
+        $user = $this->resolveCurrentUser($request);
+
+        Gate::forUser($user)->authorize('reject', $purchaseOrder);
+
+        $validated = $request->validate([
+            'reason' => ['required', 'string', 'max:1000'],
+        ], [
+            'reason.required' => '請填寫退回原因，不可留空送出。',
+        ]);
+
+        try {
+            $updated = $approvalService->reject($purchaseOrder, $user, $validated['reason']);
+        } catch (HttpException $e) {
+            if ($e->getStatusCode() === 409) {
+                return redirect()
+                    ->route('web.orders.show', $purchaseOrder)
+                    ->with('toast', $e->getMessage());
+            }
+            throw $e;
+        }
+
+        return redirect()
+            ->route('web.orders.show', $updated)
+            ->with('toast', '已退回申請人修改，並記在簽核紀錄');
+    }
+
+    /**
+     * 財務主管手動重新送出拋轉失敗的採購單至 ERP 系統（不分金額）。
+     */
+    public function retryErp(
+        Request $request,
+        PurchaseOrder $purchaseOrder,
+        ErpSyncService $erpSyncService
+    ): RedirectResponse {
+        $user = $this->resolveCurrentUser($request);
+
+        Gate::forUser($user)->authorize('retryErp', $purchaseOrder);
+
+        try {
+            $updated = $erpSyncService->retryFailedSync($purchaseOrder, $user);
+        } catch (HttpException $e) {
+            if ($e->getStatusCode() === 409) {
+                return redirect()
+                    ->route('web.orders.show', $purchaseOrder)
+                    ->with('toast', $e->getMessage());
+            }
+            throw $e;
+        }
+
+        return redirect()
+            ->route('web.orders.show', $updated)
+            ->with('toast', "已重新送出至 ERP 系統，ERP 單號：{$updated->erp_po_no}");
     }
 
     /**

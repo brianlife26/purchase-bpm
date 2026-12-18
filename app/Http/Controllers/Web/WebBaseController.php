@@ -7,7 +7,6 @@ use App\Http\Controllers\Controller;
 use App\Models\PurchaseOrder;
 use App\Models\User;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Gate;
 
 /**
@@ -51,23 +50,25 @@ abstract class WebBaseController extends Controller
     }
 
     /**
-     * 解析目前網頁操作的使用者身分（支援測試 actingAs 與展示 Session 切換），並綁定至 Auth 供 Policy 使用。
+     * 解析目前網頁操作的使用者身分（支援展示 Session 切換與測試 actingAs）。
+     * 權限把關統一走 Gate::forUser($user)，不主動覆寫 Auth guard 以避免同程序多請求狀態殘留。
      */
     protected function resolveCurrentUser(Request $request): User
     {
-        // 若已透過 Auth::actingAs 登入（例如自動化測試或登入狀態），優先採用該使用者
+        $definitions = self::demoRoleDefinitions();
+        $sessionRole = $request->session()->get(self::DEMO_ROLE_SESSION_KEY);
+
+        // 若未透過展示 Session 指定角色，且已透過 Auth::actingAs 登入，優先採用已登入使用者
         $authenticated = $request->user();
-        if ($authenticated instanceof User) {
+        if (! is_string($sessionRole) && $authenticated instanceof User) {
             $authenticated->loadMissing('department');
 
             return $authenticated;
         }
 
-        $definitions = self::demoRoleDefinitions();
-        $roleKey = (string) $request->session()->get(self::DEMO_ROLE_SESSION_KEY, 'manager');
-        if (! array_key_exists($roleKey, $definitions)) {
-            $roleKey = 'manager';
-        }
+        $roleKey = is_string($sessionRole) && array_key_exists($sessionRole, $definitions)
+            ? $sessionRole
+            : 'manager';
 
         $targetEmail = $definitions[$roleKey]['email'];
 
@@ -84,8 +85,6 @@ abstract class WebBaseController extends Controller
                 ->first()
                 ?? User::query()->with('department')->firstOrFail();
         }
-
-        Auth::setUser($user);
 
         return $user;
     }
