@@ -13,7 +13,7 @@
             <p class="page-desc">30 秒掌握雙入口分層、核心資料模型、設計決策與 12 項上線品質檢核（完整文件收錄於版本庫）</p>
         </div>
         <div style="display: flex; gap: 8px; flex-wrap: wrap;">
-            {{-- TODO(MS5-T4): 正式建立 GitHub Repo 後替換為真實連結 --}}
+            <a href="https://github.com/brianlife26/purchase-bpm" target="_blank" rel="noopener noreferrer" class="btn btn-secondary">GitHub 原始碼 ↗</a>
             <a href="{{ url('/docs/api') }}" target="_blank" rel="noopener noreferrer" class="btn btn-secondary">開啟 OpenAPI 3.1 文件 ↗</a>
             <a href="{{ route('web.security-lab.index') }}" class="btn btn-primary">前往系統防護與演練 →</a>
         </div>

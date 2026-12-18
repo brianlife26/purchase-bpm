@@ -29,7 +29,7 @@ class ArchitectureController extends WebBaseController
             [9, '部署與維運', '發版後健康檢查', '提供 /up 健康檢查端點與核心簽核流程上線驗證清單', 'PASS'],
             [10, '部署與維運', '主機資源邊界合規', '排除 node_modules/、Composer 加 --no-dev 符合主機檔案數上限，Cloudflare 下不重複轉址（MS5-T5 最終核對）', 'MS5 驗收'],
             [11, '部署與維運', '操作稽核與日誌脫敏', '所有簽核異動寫入不可竄改 approval_logs 軌跡表，Model 禁止 update／delete', 'PASS'],
-            [12, '部署與維運', '完整文件與人工核准', 'SDD、/docs/api OpenAPI 3.1 文件就緒（MS5-T4 補齊 README 與展示動圖後由負責人核准）', 'MS5 驗收'],
+            [12, '部署與維運', '完整文件與人工核准', 'README.md、無聲操作展示動圖、SDD、/docs/api OpenAPI 3.1 與 cPanel 維運指引皆已就緒，最終正式上線由系統負責人核准', 'PASS'],
         ];
 
         return view('architecture.index', array_merge($layout, [
