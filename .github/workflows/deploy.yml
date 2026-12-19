@@ -1,0 +1,124 @@
+name: Deploy to cPanel (FTPS)
+
+on:
+  push:
+    branches:
+      - main
+  workflow_dispatch:
+
+# 防止同時兩個部署任務搶寫同一個遠端目錄
+concurrency:
+  group: deploy-production
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    name: Pre-deploy Verify (Audit & PHPUnit)
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup PHP 8.4
+        uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.4'
+          extensions: bcmath, mbstring, pdo_mysql, pdo_sqlite, sqlite3, xml, curl, zip
+          ini-values: session.upload_progress.enabled=0
+          coverage: none
+
+      - name: Install Composer dependencies (with dev for testing)
+        run: composer install --prefer-dist --no-progress --no-interaction
+
+      - name: Run Composer security audit
+        run: composer audit
+
+      - name: Prepare testing environment file
+        run: |
+          cp .env.example .env
+          php artisan key:generate
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      - name: Build frontend assets
+        run: |
+          npm install --no-audit --no-fund
+          npm run build
+
+      - name: Run full PHPUnit test suite
+        run: php artisan test
+
+  deploy:
+    name: Build Production Bundle & Sync via FTPS
+    needs: verify
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup PHP 8.4
+        uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.4'
+          extensions: bcmath, mbstring, pdo_mysql, xml, curl, zip
+          ini-values: session.upload_progress.enabled=0
+          coverage: none
+
+      - name: Install production Composer dependencies (--no-dev)
+        run: composer install --no-dev --optimize-autoloader --prefer-dist --no-progress --no-interaction
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      - name: Build production frontend assets
+        run: |
+          npm install --no-audit --no-fund
+          npm run build
+
+      - name: Write cPanel PHP security override (public/.user.ini)
+        run: echo "session.upload_progress.enabled = 0" > public/.user.ini
+
+      - name: Sync files to cPanel via FTPS
+        uses: SamKirkland/FTP-Deploy-Action@v4.3.5
+        with:
+          server: ${{ secrets.FTP_SERVER }}
+          username: ${{ secrets.FTP_USERNAME }}
+          password: ${{ secrets.FTP_PASSWORD }}
+          protocol: ftps
+          # 遠振主機以 IP 連線 FTPS 時憑證 CN 為伺服器主機名，使用 loose 保留 TLS 加密並避免主機名不符報錯
+          security: loose
+          server-dir: ./
+          exclude: |
+            .env
+            .env.*
+            storage/**
+            bootstrap/cache/**
+            **/.git*
+            **/.git*/**
+            .github/**
+            node_modules/**
+            tests/**
+            docker/**
+            scripts/**
+            docs/build-log/**
+            docs/sessions/**
+            compose.yaml
+            phpunit.xml
+            package.json
+            package-lock.json
+            vite.config.js
+
+      - name: Post-deploy health check (/up)
+        run: |
+          curl -fsS --retry 3 --retry-delay 5 https://purchase-bpm.brian4ai.com/up > /dev/null
+          echo "Production health check passed: https://purchase-bpm.brian4ai.com/up"
