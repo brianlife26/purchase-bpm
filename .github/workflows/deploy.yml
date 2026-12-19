@@ -95,8 +95,9 @@ jobs:
           username: ${{ secrets.FTP_USERNAME }}
           password: ${{ secrets.FTP_PASSWORD }}
           protocol: ftps
-          # 遠振主機以 IP 連線 FTPS 時憑證 CN 為伺服器主機名，使用 loose 保留 TLS 加密並避免主機名不符報錯
-          security: loose
+          port: 21
+          # 主機名 sp23.g-dns.com 與 FTPS 憑證 CN 一致，採用嚴格憑證驗證
+          security: strict
           server-dir: ./
           exclude: |
             .env
