@@ -5,7 +5,7 @@
 @section('content')
     <div
         x-data="{
-            running: {},
+            running: { tamper: false, race: false, webhook: false, idor: false },
             outputs: {},
             badges: {},
             csrf: document.querySelector('meta[name=csrf-token]')?.content || '',
@@ -75,7 +75,7 @@
                         type="button"
                         class="btn btn-secondary btn-sm"
                         style="margin-bottom: 12px;"
-                        :disabled="running.tamper"
+                        :disabled="running.tamper === true"
                         @click="runScenario('tamper')"
                         x-text="running.tamper ? '執行中...' : '執行改價攔截演練'"
                     >執行改價攔截演練</button>
@@ -102,7 +102,7 @@
                         type="button"
                         class="btn btn-secondary btn-sm"
                         style="margin-bottom: 12px;"
-                        :disabled="running.race"
+                        :disabled="running.race === true"
                         @click="runScenario('race')"
                         x-text="running.race ? '執行中...' : '執行連點核准演練'"
                     >執行連點核准演練</button>
@@ -129,7 +129,7 @@
                         type="button"
                         class="btn btn-secondary btn-sm"
                         style="margin-bottom: 12px;"
-                        :disabled="running.webhook"
+                        :disabled="running.webhook === true"
                         @click="runScenario('webhook')"
                         x-text="running.webhook ? '執行中...' : '執行重複回報演練'"
                     >執行重複回報演練</button>
@@ -156,7 +156,7 @@
                         type="button"
                         class="btn btn-secondary btn-sm"
                         style="margin-bottom: 12px;"
-                        :disabled="running.idor"
+                        :disabled="running.idor === true"
                         @click="runScenario('idor')"
                         x-text="running.idor ? '執行中...' : '執行跨部門存取演練'"
                     >執行跨部門存取演練</button>
